@@ -18,11 +18,15 @@ Soft, clean 2D motion graphics. Shapes are rounded with soft long shadows (neumo
    - `teal` for dark neumorphic data, networks and dials
    - `azure` for bright people and story scenes
 
-   You can mix them. For brand colours, add a new `Theme` object.
+   You can mix them. For brand colours, add a new `Theme` object. A theme can also set:
+   - `font`, the brand font for labels, titles and captions
+   - `dial`, the face, knob and tick colours
+
+   If a brand skill is installed (for example `hilti-brand`), load it first and follow its colour, type, copy and claim rules. `hilti-fleet-video/src/HiltiFleet.tsx` is a worked brand example with red hero diagonal strip, stacked red text boxes, two-tone headline and red CTA button.
 3. **Map each beat to a scene recipe** from the table below.
 4. **Set up the project**, copying the template without its `node_modules`:
    ```bash
-   rsync -a --exclude node_modules .claude/skills/motion-explainer/template/ <project-dir>/
+   mkdir -p <project-dir> && (cd .claude/skills/motion-explainer/template && tar --exclude=node_modules -cf - .) | tar -xf - -C <project-dir>
    cd <project-dir> && npm install --no-audit --no-fund
    ```
 5. **Write `src/<Name>.tsx`** using the demo's shape:
@@ -60,6 +64,8 @@ Soft, clean 2D motion graphics. Shapes are rounded with soft long shadows (neumo
 | Data or results | `GlassPanel` + `BarChart`, a `FlatPerson` pointing (`pointing` 0→1), and floating `Chip`s for the key values |
 | Statement or ending | `KineticText` large, small line above, `light` background |
 | Narration line | `Caption` (wipe-in bottom text) |
+| Jobsite people | `FlatPerson` with `helmet` and `vest` (always use PPE in construction scenes) |
+| Light-background dashboard | `GlassPanel` with `solid={{bg, border, ink}}` |
 
 ## Timing rules (what makes it feel professional)
 - **Stagger everything.** Children 4–15 frames apart, letters about 1.5 frames apart.

@@ -24,7 +24,12 @@ export type Theme = {
   accent2: string;
   glow: string;
   shadow: string;
+  /** optional brand font for labels/titles (default Oswald) */
+  font?: string;
+  /** optional dial colours: face gradient [light, mid, dark], knob gradient [light, mid, dark], tick colour */
+  dial?: { face: [string, string, string]; knob: [string, string, string]; tick: string };
 };
+const DEFAULT_DIAL = { face: ["#a8d99a", "#6fae78", "#3f6f5c"] as [string, string, string], knob: ["#f2fbfa", "#b8d3d0", "#7fa3a0"] as [string, string, string], tick: "#2e5547" };
 
 export const THEMES = {
   /** Dark teal neumorphic (reference clip 1) */
@@ -292,7 +297,7 @@ export const CountUp: React.FC<{ to: number; delay?: number; dur?: number; decim
 };
 
 /* ============================ ICONS (24x24 line icons, stroke=currentColor) ============================ */
-export type IconName = "person" | "pyramid" | "steps" | "sun" | "block" | "shield" | "chart" | "gear" | "eye" | "crown" | "coin" | "clock" | "ruler" | "star" | "check" | "map";
+export type IconName = "person" | "pyramid" | "steps" | "sun" | "block" | "shield" | "chart" | "gear" | "eye" | "crown" | "coin" | "clock" | "ruler" | "star" | "check" | "map" | "wrench" | "alert" | "truck";
 const ICONS: Record<IconName, React.ReactNode> = {
   person: (
     <>
@@ -350,6 +355,20 @@ const ICONS: Record<IconName, React.ReactNode> = {
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" />,
   check: <path d="M4 12 L10 18 L20 6" />,
   map: <path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21 Z M9 3 V18 M15 6 V21" />,
+  wrench: <path d="M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 1 5-5l-2.5 2.5.5 2 2 .5Z" />,
+  alert: (
+    <>
+      <path d="M12 3 L22 20 H2 Z" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z" />
+      <circle cx={6} cy={18} r={2} />
+      <circle cx={17} cy={18} r={2} />
+    </>
+  ),
 };
 export const Icon: React.FC<{ name: IconName; size?: number; color?: string; stroke?: number; draw?: number }> = ({ name, size = 48, color = "#fff", stroke = 1.8, draw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
@@ -394,7 +413,7 @@ export const Badge: React.FC<{
       {icon && <Icon name={icon} size={r * 1.0} color={ink} stroke={2} />}
       {children}
       {label && (
-        <div style={{ position: "absolute", top: r * 2 + 14, whiteSpace: "nowrap", fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: Math.max(22, r * 0.45), color: theme.ink, letterSpacing: "0.04em", opacity: p, background: theme.name === "light" ? "rgba(255,255,255,0.85)" : "rgba(20,40,42,0.85)", padding: "4px 14px", borderRadius: 8 }}>
+        <div style={{ position: "absolute", top: r * 2 + 14, whiteSpace: "nowrap", fontFamily: theme.font ?? FONT_DISPLAY, fontWeight: 700, fontSize: Math.max(22, r * 0.45), color: theme.ink, letterSpacing: "0.04em", opacity: p, background: theme.name === "light" ? "rgba(255,255,255,0.85)" : "rgba(20,40,42,0.85)", padding: "4px 14px", borderRadius: 8 }}>
           {label}
         </div>
       )}
@@ -455,22 +474,23 @@ export const Dial: React.FC<{ x: number; y: number; r?: number; theme: Theme; de
   const f = useCurrentFrame();
   const p = usePop(delay, 140, 13);
   const ringT = prog(f, delay + 5, 40, EASE.out);
+  const dc = theme.dial ?? DEFAULT_DIAL;
   return (
     <div style={{ position: "absolute", left: x, top: y, transform: `scale(${p})` }}>
       <svg width={r * 6} height={r * 6} viewBox={`${-r * 3} ${-r * 3} ${r * 6} ${r * 6}`} style={{ position: "absolute", left: -r * 3, top: -r * 3, overflow: "visible" }}>
         <defs>
           <radialGradient id={`dg${x}${y}`} cx="35%" cy="30%">
-            <stop offset="0%" stopColor="#a8d99a" />
-            <stop offset="60%" stopColor="#6fae78" />
-            <stop offset="100%" stopColor="#3f6f5c" />
+            <stop offset="0%" stopColor={dc.face[0]} />
+            <stop offset="60%" stopColor={dc.face[1]} />
+            <stop offset="100%" stopColor={dc.face[2]} />
           </radialGradient>
           <radialGradient id={`kn${x}${y}`} cx="35%" cy="30%">
-            <stop offset="0%" stopColor="#f2fbfa" />
-            <stop offset="70%" stopColor="#b8d3d0" />
-            <stop offset="100%" stopColor="#7fa3a0" />
+            <stop offset="0%" stopColor={dc.knob[0]} />
+            <stop offset="70%" stopColor={dc.knob[1]} />
+            <stop offset="100%" stopColor={dc.knob[2]} />
           </radialGradient>
           <filter id={`ds${x}${y}`} x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx={r * 0.12} dy={r * 0.18} stdDeviation={r * 0.14} floodColor="#081416" floodOpacity={0.6} />
+            <feDropShadow dx={r * 0.12} dy={r * 0.18} stdDeviation={r * 0.14} floodColor={theme.shadow} floodOpacity={1} />
           </filter>
         </defs>
         {rings &&
@@ -479,7 +499,7 @@ export const Dial: React.FC<{ x: number; y: number; r?: number; theme: Theme; de
               key={i}
               r={r * k}
               fill="none"
-              stroke={i === 1 ? theme.accent : "#cfe"}
+              stroke={i === 1 ? theme.accent : theme.inkSoft}
               strokeWidth={i === 1 ? 3 : 2}
               opacity={0.45}
               pathLength={1}
@@ -491,7 +511,7 @@ export const Dial: React.FC<{ x: number; y: number; r?: number; theme: Theme; de
         {Array.from({ length: 11 }).map((_, i) => {
           const a = ((i - 5) * 12 - 90) * (Math.PI / 180);
           const big = i === 5;
-          return <line key={i} x1={Math.cos(a) * r * 1.2} y1={Math.sin(a) * r * 1.2} x2={Math.cos(a) * r * (big ? 1.34 : 1.24)} y2={Math.sin(a) * r * (big ? 1.34 : 1.24)} stroke="#e8f4f1" strokeWidth={big ? 4 : 3} strokeLinecap="round" opacity={0.8} />;
+          return <line key={i} x1={Math.cos(a) * r * 1.2} y1={Math.sin(a) * r * 1.2} x2={Math.cos(a) * r * (big ? 1.34 : 1.24)} y2={Math.sin(a) * r * (big ? 1.34 : 1.24)} stroke={theme.ink} strokeWidth={big ? 4 : 3} strokeLinecap="round" opacity={0.8} />;
         })}
         {/* progress arc */}
         <circle r={r * 1.28} fill="none" stroke={theme.accent} strokeWidth={5} pathLength={1} strokeDasharray={`${progress * 0.2} 1`} transform="rotate(-90)" strokeLinecap="round" />
@@ -501,12 +521,12 @@ export const Dial: React.FC<{ x: number; y: number; r?: number; theme: Theme; de
         <g transform={`rotate(${turn})`}>
           {Array.from({ length: 16 }).map((_, i) => {
             const a = (i / 16) * Math.PI * 2;
-            return <line key={i} x1={Math.cos(a) * r * 0.68} y1={Math.sin(a) * r * 0.68} x2={Math.cos(a) * r * 0.8} y2={Math.sin(a) * r * 0.8} stroke="#2e5547" strokeWidth={3} strokeLinecap="round" opacity={0.7} />;
+            return <line key={i} x1={Math.cos(a) * r * 0.68} y1={Math.sin(a) * r * 0.68} x2={Math.cos(a) * r * 0.8} y2={Math.sin(a) * r * 0.8} stroke={dc.tick} strokeWidth={3} strokeLinecap="round" opacity={0.7} />;
           })}
           <path d={`M ${-r * 0.82} 0 l ${r * 0.09} ${-r * 0.06} v ${r * 0.12} Z`} fill={theme.accent} />
         </g>
         <path d={knurlPath(r * 0.5)} fill={`url(#kn${x}${y})`} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1} transform={`rotate(${turn})`} />
-        <circle r={r * 0.36} fill={`url(#kn${x}${y})`} stroke="#9bbcb8" strokeWidth={1.5} />
+        <circle r={r * 0.36} fill={`url(#kn${x}${y})`} stroke={dc.knob[2]} strokeWidth={1.5} />
       </svg>
       {icon && (
         <div style={{ position: "absolute", left: -r * 0.24, top: -r * 0.24 }}>
@@ -613,7 +633,11 @@ export const FlatPerson: React.FC<{
   flip?: boolean;
   delay?: number;
   blur?: number;
-}> = ({ x, y, scale = 1, shirt = "#f7a531", pants = "#1d1d2b", skin = "#e9b48f", hair = "#1b1622", pointing = 0, flip, delay = 0, blur = 0 }) => {
+  /** hard-hat colour (construction PPE); omit for no helmet */
+  helmet?: string;
+  /** hi-vis vest colour over the shirt; omit for none */
+  vest?: string;
+}> = ({ x, y, scale = 1, shirt = "#f7a531", pants = "#1d1d2b", skin = "#e9b48f", hair = "#1b1622", pointing = 0, flip, delay = 0, blur = 0, helmet, vest }) => {
   const f = useCurrentFrame();
   const enter = prog(f, delay, 22, EASE.out);
   const sway = Math.sin(f / 18) * 1.2;
@@ -642,6 +666,12 @@ export const FlatPerson: React.FC<{
       {/* torso */}
       <g transform={`rotate(${sway} 0 -230)`}>
         <path d="M-40 -380 Q0 -400 40 -380 L36 -225 L-36 -225 Z" fill={shirt} />
+        {vest && (
+          <>
+            <path d="M-36 -378 L-14 -386 L-10 -226 L-34 -226 Z M36 -378 L14 -386 L10 -226 L34 -226 Z" fill={vest} />
+            <path d="M-35 -290 H-11 M11 -290 H35 M-34 -260 H-10 M10 -260 H34" stroke="#e8e8e8" strokeWidth={6} />
+          </>
+        )}
         {/* back arm */}
         <path d="M-38 -370 Q-58 -300 -46 -240" stroke={shirt} strokeWidth={22} strokeLinecap="round" fill="none" />
         <circle cx={-46} cy={-236} r={10} fill={skin} />
@@ -653,14 +683,31 @@ export const FlatPerson: React.FC<{
         {/* neck + head */}
         <rect x={-9} y={-405} width={18} height={30} fill={skin} />
         <ellipse cx={0} cy={-428} rx={27} ry={31} fill={skin} />
-        <path d="M-29 -430 C-32 -470 28 -475 30 -436 C20 -452 -10 -452 -29 -430 Z" fill={hair} />
+        {helmet ? (
+          <>
+            <path d="M-31 -438 C-31 -478 31 -478 31 -438 Z" fill={helmet} />
+            <rect x={-38} y={-442} width={76} height={9} rx={4} fill={helmet} />
+            <path d="M-4 -474 h8 v32 h-8 Z" fill="rgba(0,0,0,0.12)" />
+          </>
+        ) : (
+          <path d="M-29 -430 C-32 -470 28 -475 30 -436 C20 -452 -10 -452 -29 -430 Z" fill={hair} />
+        )}
       </g>
     </svg>
   );
 };
 
 /* ============================ GLASS PANEL + BAR CHART ============================ */
-export const GlassPanel: React.FC<{ x: number; y: number; w: number; h: number; delay?: number; children?: React.ReactNode; title?: string }> = ({ x, y, w, h, delay = 0, children, title }) => {
+export const GlassPanel: React.FC<{ x: number; y: number; w: number; h: number; delay?: number; children?: React.ReactNode; title?: string; solid?: { bg: string; border: string; ink: string } }> = ({
+  x,
+  y,
+  w,
+  h,
+  delay = 0,
+  children,
+  title,
+  solid,
+}) => {
   const f = useCurrentFrame();
   const t = prog(f, delay, 26, EASE.out);
   return (
@@ -672,8 +719,8 @@ export const GlassPanel: React.FC<{ x: number; y: number; w: number; h: number; 
         width: w,
         height: h,
         borderRadius: 18,
-        background: "linear-gradient(160deg, rgba(255,255,255,0.42), rgba(255,255,255,0.12))",
-        border: "2px solid rgba(255,255,255,0.55)",
+        background: solid ? solid.bg : "linear-gradient(160deg, rgba(255,255,255,0.42), rgba(255,255,255,0.12))",
+        border: solid ? `2px solid ${solid.border}` : "2px solid rgba(255,255,255,0.55)",
         boxShadow: "0 30px 60px rgba(0,30,70,0.25)",
         backdropFilter: "blur(6px)",
         transform: `perspective(1200px) rotateX(${(1 - t) * 25}deg) translateY(${(1 - t) * 80}px)`,
@@ -681,11 +728,11 @@ export const GlassPanel: React.FC<{ x: number; y: number; w: number; h: number; 
         overflow: "hidden",
       }}
     >
-      <div style={{ height: 40, display: "flex", alignItems: "center", gap: 8, paddingLeft: 18, borderBottom: "1px solid rgba(255,255,255,0.4)" }}>
+      <div style={{ height: 44, display: "flex", alignItems: "center", gap: 8, paddingLeft: 18, borderBottom: `1px solid ${solid ? solid.border : "rgba(255,255,255,0.4)"}` }}>
         {[0, 1, 2].map((i) => (
-          <div key={i} style={{ width: 11, height: 11, borderRadius: 6, background: "rgba(255,255,255,0.8)" }} />
+          <div key={i} style={{ width: 11, height: 11, borderRadius: 6, background: solid ? solid.border : "rgba(255,255,255,0.8)" }} />
         ))}
-        {title && <div style={{ marginLeft: 14, fontFamily: FONT_BODY, fontWeight: 600, fontSize: 20, color: "#fff" }}>{title}</div>}
+        {title && <div style={{ marginLeft: 14, fontFamily: FONT_BODY, fontWeight: 600, fontSize: 22, color: solid ? solid.ink : "#fff" }}>{title}</div>}
       </div>
       {children}
     </div>
@@ -725,7 +772,16 @@ export const BarChart: React.FC<{ values: number[]; labels?: string[]; w: number
 };
 
 /** A floating pill/chip with icon + label (e.g. "Trust", "Innovation"). */
-export const Chip: React.FC<{ x: number; y: number; icon: IconName; label: string; delay?: number; color?: string }> = ({ x, y, icon, label, delay = 0, color = "#1478b8" }) => {
+export const Chip: React.FC<{ x: number; y: number; icon: IconName; label: string; delay?: number; color?: string; labelColor?: string; font?: string }> = ({
+  x,
+  y,
+  icon,
+  label,
+  delay = 0,
+  color = "#1478b8",
+  labelColor = "#fff",
+  font = FONT_BODY,
+}) => {
   const p = usePop(delay);
   const f = useCurrentFrame();
   return (
@@ -733,7 +789,7 @@ export const Chip: React.FC<{ x: number; y: number; icon: IconName; label: strin
       <div style={{ width: 84, height: 84, borderRadius: 42, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 30px rgba(0,30,70,0.3)" }}>
         <Icon name={icon} size={44} color={color} />
       </div>
-      <WipeText text={label} delay={delay + 6} size={32} color="#fff" />
+      <WipeText text={label} delay={delay + 6} size={32} color={labelColor} font={font} weight={700} />
     </div>
   );
 };
@@ -767,7 +823,7 @@ export const LogoReveal: React.FC<{ theme: Theme; icon: IconName; title: string;
         </div>
       </div>
       <div style={{ position: "absolute", top: 540 + size / 2 - 20, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <KineticText text={title} delay={delay + 48} size={96} color={theme.ink} stagger={1.4} tracking={0.04} />
+        <KineticText text={title} delay={delay + 48} size={96} color={theme.ink} stagger={1.4} tracking={0.04} font={theme.font ?? FONT_DISPLAY} />
         {subtitle && <WipeText text={subtitle} delay={delay + 66} size={30} color={theme.inkSoft} font={FONT_BODY} weight={600} style={{ letterSpacing: "0.18em", marginTop: 6 }} />}
       </div>
     </AbsoluteFill>
@@ -808,6 +864,6 @@ export const HLine: React.FC<{ y: number; x1: number; x2: number; theme: Theme; 
 /** Bottom caption bar for narration-style text. */
 export const Caption: React.FC<{ text: string; delay?: number; theme: Theme }> = ({ text, delay = 0, theme }) => (
   <div style={{ position: "absolute", bottom: 70, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-    <WipeText text={text} delay={delay} size={38} color={theme.ink} font={FONT_BODY} weight={600} style={{ textShadow: `0 2px 14px ${theme.shadow}` }} />
+    <WipeText text={text} delay={delay} size={38} color={theme.ink} weight={600} font={theme.font ?? FONT_BODY} style={{ textShadow: `0 2px 14px ${theme.shadow}` }} />
   </div>
 );
