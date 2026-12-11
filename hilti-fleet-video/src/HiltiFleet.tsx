@@ -25,6 +25,7 @@ import {
   GlassPanel,
   Chip,
   Icon,
+  CountUp,
   IconName,
   prog,
   usePop,
@@ -166,11 +167,11 @@ const Hero: React.FC<{ dur: number }> = ({ dur }) => (
     <div style={{ position: "absolute", left: 120, top: 220 }}>
       <WipeText text="Hilti Fleet Management" delay={14} size={40} color={WHITE} font={FONT} weight={400} />
       <div style={{ height: 22 }} />
-      <WipeText text="Fokus ke proyek." delay={24} size={104} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
-      <WipeText text="Urusan alat," delay={32} size={104} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
-      <WipeText text="kami yang kelola." delay={40} size={104} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
+      <WipeText text="Pengelolaan" delay={24} size={96} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
+      <WipeText text="peralatan menjadi" delay={32} size={96} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
+      <WipeText text="lebih mudah." delay={40} size={96} color={WHITE} font={FONT} weight={700} style={{ lineHeight: 1.05 }} />
       <div style={{ height: 36 }} />
-      <WipeText text="Satu solusi untuk seluruh armada alat Anda." delay={60} size={36} color={WHITE} font={FONT} weight={700} />
+      <WipeText text="Sehingga Anda dapat fokus mengembangkan bisnis." delay={60} size={36} color={WHITE} font={FONT} weight={700} />
     </div>
   </SceneShell>
 );
@@ -179,8 +180,8 @@ const Hero: React.FC<{ dur: number }> = ({ dur }) => (
 const pNodes: NetNode[] = [
   { id: "c", x: 960, y: 600, r: 90, icon: "steps", label: "Proyek Anda", variant: "dark", at: 4 },
   { id: "a", x: 470, y: 420, r: 62, icon: "wrench", label: "Alat rusak", at: 30 },
-  { id: "b", x: 1450, y: 420, r: 62, icon: "eye", label: "Alat hilang", at: 44 },
-  { id: "d", x: 470, y: 820, r: 62, icon: "coin", label: "Biaya tak terduga", at: 58 },
+  { id: "b", x: 1450, y: 420, r: 62, icon: "eye", label: "Alat dicuri", at: 44 },
+  { id: "d", x: 470, y: 820, r: 62, icon: "coin", label: "Investasi awal besar", at: 58 },
   { id: "e", x: 1450, y: 820, r: 62, icon: "clock", label: "Downtime", at: 72 },
 ];
 const pEdges: NetEdge[] = [
@@ -218,37 +219,46 @@ const Problem: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-/* 3 — dials: what Fleet Management covers */
+/* small footnote line, as the source page marks these claims with * ¹ ³ */
+const Footnote: React.FC<{ text: string; delay?: number; dark?: boolean }> = ({ text, delay = 0, dark }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, bottom: 34, display: "flex", justifyContent: "center" }}>
+    <WipeText text={text} delay={delay} size={22} color={dark ? "rgba(255,255,255,0.8)" : "#86828A"} font={FONT} weight={400} />
+  </div>
+);
+
+/* 3 — dials: what the subscription model gives you (copy from hilti.co.id) */
 const Pillars: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const xs = [440, 960, 1480];
-  const items: { icon: IconName; title: string; sub: string }[] = [
-    { icon: "coin", title: "Biaya bulanan tetap", sub: "Anggaran alat lebih mudah diprediksi" },
-    { icon: "wrench", title: "Servis & perbaikan", sub: "Ditangani oleh Hilti" },
-    { icon: "truck", title: "Alat pengganti", sub: "Pekerjaan tetap jalan saat alat diservis" },
+  const xs = [330, 750, 1170, 1590];
+  const items: { icon: IconName; title: string[] }[] = [
+    { icon: "wrench", title: ["Alat yang", "Anda butuhkan"] },
+    { icon: "gear", title: ["Layanan perbaikan dan", "perawatan menyeluruh*"] },
+    { icon: "truck", title: ["Alat pengganti selama", "proses perbaikan"] },
+    { icon: "shield", title: ["Perlindungan terhadap", "risiko pencurian"] },
   ];
   return (
     <SceneShell dur={dur}>
       <Backdrop theme={hiltiLight} />
-      <Camera keys={[{ f: 0, zoom: 1.9, y: 520 }, { f: 45, zoom: 1.6, y: 520 }, { f: 95, zoom: 1, y: 540 }]}>
+      <Camera keys={[{ f: 0, zoom: 2.1, x: 750, y: 520 }, { f: 45, zoom: 1.8, x: 750, y: 520 }, { f: 95, zoom: 1, x: 960, y: 540 }]}>
         <HLine y={500} x1={0} x2={1920} theme={hiltiLight} delay={2} />
         {xs.map((x, i) => (
-          <Dial key={i} x={x} y={500} r={120} theme={hiltiLight} delay={i === 1 ? 0 : 58} turn={prog(f, i === 1 ? 8 : 90 + i * 10, 50, EASE.inOut) * 150} progress={prog(f, 105 + i * 16, 30)} icon={items[i].icon} rings={i === 1 && f < 80} />
+          <Dial key={i} x={x} y={500} r={100} theme={hiltiLight} delay={i === 1 ? 0 : 55 + i * 4} turn={prog(f, i === 1 ? 8 : 90 + i * 10, 50, EASE.inOut) * 150} progress={prog(f, 105 + i * 14, 30)} icon={items[i].icon} rings={i === 1 && f < 80} />
         ))}
         {xs.map((x, i) => (
-          <div key={"t" + i} style={{ position: "absolute", left: x - 230, width: 460, top: 690, textAlign: "center" }}>
-            <WipeText text={items[i].title} delay={105 + i * 16} size={42} color={STEEL} font={FONT} weight={700} style={{ display: "inline-block" }} />
-            <div style={{ height: 8 }} />
-            <WipeText text={items[i].sub} delay={115 + i * 16} size={28} color="#86828A" font={FONT} weight={400} style={{ display: "inline-block" }} />
+          <div key={"t" + i} style={{ position: "absolute", left: x - 200, width: 400, top: 660, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            {items[i].title.map((ln, j) => (
+              <WipeText key={j} text={ln} delay={105 + i * 14 + j * 5} size={32} color={STEEL} font={FONT} weight={700} style={{ lineHeight: 1.25 }} />
+            ))}
           </div>
         ))}
       </Camera>
-      <RedBoxes lines={["Satu kontrak,", "semua alat terkelola"]} x={110} y={70} size={52} delay={88} />
+      <RedBoxes lines={["Model berlangganan kami", "memberikan Anda:"]} x={110} y={70} size={52} delay={88} />
+      <Footnote text="* Syarat & ketentuan berlaku. Info lengkap di hilti.co.id" delay={150} />
     </SceneShell>
   );
 };
 
-/* 4 — orbit: the whole fleet */
+/* 4 — orbit: predictable monthly cost */
 const Fleet: React.FC<{ dur: number }> = ({ dur }) => {
   const icons: IconName[] = ["wrench", "ruler", "gear", "block", "truck", "check"];
   const items = icons.map((ic, i) => ({
@@ -265,71 +275,49 @@ const Fleet: React.FC<{ dur: number }> = ({ dur }) => {
       <Backdrop theme={hiltiRed} bokeh />
       <Camera keys={[{ f: 0, zoom: 1.3, y: 650 }, { f: dur, zoom: 1, y: 560 }]}>
         <Orbit cx={1060} cy={650} rx={420} ry={140} tilts={[-20, 20, 0]} items={items} delay={6} />
-        <GlowOrb x={1060} y={650} r={130} theme={hiltiRed} icon="wrench" delay={4} />
+        <GlowOrb x={1060} y={650} r={130} theme={hiltiRed} icon="coin" delay={4} />
       </Camera>
       <FlatPerson x={260} y={1220} scale={1.6} shirt="#3B393C" vest="#F2A81D" helmet={WHITE} blur={6} delay={8} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 50, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <WipeText text="Seluruh armada alat Anda" delay={14} size={68} color={WHITE} font={FONT} weight={700} />
-        <WipeText text="dalam satu tagihan bulanan" delay={24} size={68} color={WHITE} font={FONT} weight={400} />
+        <WipeText text="Anggaran yang lebih mudah dikelola" delay={14} size={64} color={WHITE} font={FONT} weight={700} />
+        <WipeText text="Biaya peralatan bulanan yang terprediksi" delay={24} size={44} color={WHITE} font={FONT} weight={400} />
       </div>
     </SceneShell>
   );
 };
 
-/* 5 — online fleet overview */
-const rows = [
-  { tool: "Rotary hammer", site: "Proyek A", status: "Aktif", c: "#2E8B57" },
-  { tool: "Combihammer", site: "Proyek A", status: "Diservis", c: "#E08A00" },
-  { tool: "Alat pengganti", site: "Proyek A", status: "Terkirim", c: RED },
-  { tool: "Diamond core rig", site: "Proyek B", status: "Aktif", c: "#2E8B57" },
-  { tool: "Laser meter", site: "Proyek C", status: "Aktif", c: "#2E8B57" },
-];
-const FleetTable: React.FC<{ delay: number }> = ({ delay }) => {
-  const f = useCurrentFrame();
+/* 5 — key figures (from hilti.co.id) */
+const StatCard: React.FC<{ x: number; delay: number; icon: IconName; pre: string; to: number; suffix: string; range?: string; lines: string[] }> = ({ x, delay, icon, pre, to, suffix, range, lines }) => {
+  const p = usePop(delay, 140, 14);
   return (
-    <div style={{ padding: "18px 34px", fontFamily: FONT }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr", color: "#86828A", fontSize: 22, fontWeight: 700, paddingBottom: 10, borderBottom: `2px solid ${CONCRETE_LIGHT}` }}>
-        <div>Alat</div>
-        <div>Lokasi</div>
-        <div>Status</div>
+    <div style={{ position: "absolute", left: x, top: 280, width: 470, height: 480, background: WHITE, borderRadius: 10, boxShadow: "0 26px 50px rgba(60,55,50,0.22)", transform: `translateY(${(1 - p) * 80}px) scale(${0.9 + 0.1 * p})`, opacity: Math.min(1, p * 1.5), padding: "40px 40px", boxSizing: "border-box", fontFamily: FONT }}>
+      <div style={{ width: 76, height: 76, borderRadius: 38, background: RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Icon name={icon} size={42} color={WHITE} stroke={2} />
       </div>
-      {rows.map((r, i) => {
-        const t = prog(f, delay + i * 7, 16, EASE.out);
-        return (
-          <div key={i} style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr", alignItems: "center", fontSize: 27, color: STEEL, fontWeight: 700, padding: "16px 0", borderBottom: `2px solid ${CONCRETE_LIGHT}`, opacity: t, transform: `translateX(${(1 - t) * 40}px)` }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <Icon name="wrench" size={30} color={RED} />
-              {r.tool}
-            </div>
-            <div style={{ fontWeight: 400 }}>{r.site}</div>
-            <div>
-              <span style={{ background: r.c, color: WHITE, fontSize: 21, padding: "6px 16px", borderRadius: 20 }}>{r.status}</span>
-            </div>
-          </div>
-        );
-      })}
+      <div style={{ marginTop: 26, fontSize: 30, color: STEEL, minHeight: 72, display: "flex", alignItems: "flex-end" }}>{pre}</div>
+      <div style={{ fontSize: 104, fontWeight: 700, color: RED, lineHeight: 1 }}>
+        {range ?? <CountUp to={to} delay={delay + 8} dur={40} suffix={suffix} />}
+      </div>
+      <div style={{ marginTop: 18 }}>
+        {lines.map((l, i) => (
+          <WipeText key={i} text={l} delay={delay + 14 + i * 5} size={28} color={STEEL} font={FONT} weight={700} style={{ lineHeight: 1.3 }} />
+        ))}
+      </div>
     </div>
   );
 };
-const Online: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame();
-  return (
-    <SceneShell dur={dur}>
-      <Backdrop theme={hiltiLight} />
-      <Camera keys={[{ f: 0, zoom: 1.12, x: 1010 }, { f: dur, zoom: 1, x: 960 }]}>
-        <GlassPanel x={600} y={230} w={900} h={500} delay={6} title="Armada alat saya" solid={{ bg: WHITE, border: "#DCD9D3", ink: STEEL }}>
-          <FleetTable delay={22} />
-        </GlassPanel>
-        <div style={{ position: "absolute", left: 210, top: 760, width: 220, height: 180, background: `linear-gradient(${WHITE}, #DCD9D3)`, borderRadius: 8, boxShadow: "0 20px 40px rgba(60,55,50,0.25)" }} />
-        <FlatPerson x={320} y={765} scale={0.85} shirt="#3B393C" vest="#F2A81D" helmet={WHITE} pointing={prog(f, 40, 20)} delay={8} />
-        <FlatPerson x={1680} y={1010} scale={1} shirt={STEEL} helmet={RED} flip delay={18} />
-        <Chip x={1540} y={260} icon="eye" label="Pantau status alat" delay={60} color={RED} labelColor={STEEL} font={FONT} />
-        <Chip x={1540} y={390} icon="chart" label="Biaya transparan" delay={80} color={RED} labelColor={STEEL} font={FONT} />
-      </Camera>
-      <TwoTone steel={["Kelola armada alat"]} red={["secara online"]} x={110} y={60} size={60} delay={10} />
-    </SceneShell>
-  );
-};
+const Figures: React.FC<{ dur: number }> = ({ dur }) => (
+  <SceneShell dur={dur}>
+    <Backdrop theme={hiltiLight} />
+    <Camera keys={[{ f: 0, zoom: 1.1, x: 1000 }, { f: dur, zoom: 1, x: 960 }]}>
+      <StatCard x={180} delay={10} icon="shield" pre="Hingga" to={80} suffix="%" lines={["kerugian akibat pencurian", "ditanggung¹"]} />
+      <StatCard x={725} delay={26} icon="chart" pre="Kurangi biaya pengelolaan alat hingga" to={30} suffix="%" lines={["dengan analisis", "produktivitas"]} />
+      <StatCard x={1270} delay={42} icon="clock" pre="Durasi kontrak umumnya" to={0} suffix="" range="3–4 thn" lines={["tergantung jenis alat", "dan aplikasi kerjanya"]} />
+    </Camera>
+    <TwoTone steel={["Lebih banyak manfaat"]} red={["dengan Fleet Management"]} x={180} y={60} size={60} delay={6} />
+    <Footnote text="¹ Syarat & ketentuan berlaku. Laporkan dengan laporan polisi. Info lengkap di hilti.co.id" delay={70} />
+  </SceneShell>
+);
 
 /* 6 — CTA */
 const CTA: React.FC<{ dur: number }> = ({ dur }) => (
@@ -338,9 +326,11 @@ const CTA: React.FC<{ dur: number }> = ({ dur }) => (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
       <WipeText text="Hilti Fleet Management" delay={4} size={36} color={RED} font={FONT} weight={400} />
       <div style={{ height: 18 }} />
-      <TwoTone steel={["Siap kelola alat"]} red={["lebih efisien?"]} size={92} delay={10} center />
+      <TwoTone steel={["Kami bantu kelola peralatan Anda,"]} red={["Anda fokus menjalankan bisnis."]} size={74} delay={10} center />
       <div style={{ height: 60 }} />
-      <CTAButton label="Pelajari di hilti.co.id" delay={42} />
+      <CTAButton label="Jadwalkan konsultasi" delay={42} />
+      <div style={{ height: 26 }} />
+      <WipeText text="hilti.co.id" delay={56} size={30} color={STEEL} font={FONT} weight={700} />
     </AbsoluteFill>
   </SceneShell>
 );
@@ -350,7 +340,7 @@ export const SCENES: { C: React.FC<{ dur: number }>; dur: number }[] = [
   { C: Problem, dur: 200 },
   { C: Pillars, dur: 250 },
   { C: Fleet, dur: 170 },
-  { C: Online, dur: 210 },
+  { C: Figures, dur: 210 },
   { C: CTA, dur: 150 },
 ];
 export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0) - TRANSITION * (SCENES.length - 1);
