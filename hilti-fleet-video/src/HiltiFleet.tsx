@@ -5,7 +5,7 @@
  * Claims are concept-level and must be verified on hilti.co.id before publishing.
  */
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import {
   Theme,
   Backdrop,
@@ -335,12 +335,159 @@ const CTA: React.FC<{ dur: number }> = ({ dur }) => (
   </SceneShell>
 );
 
+/* 4 — repair process with loan tool (hilti.co.id: Perbaikan cepat tanpa biaya tambahan³ · Alat pinjaman · Perawatan alat) */
+const repairSteps: { x: number; icon: IconName; label: string[] }[] = [
+  { x: 330, icon: "alert", label: ["Alat perlu", "diperbaiki"] },
+  { x: 750, icon: "wrench", label: ["Perbaikan cepat", "tanpa biaya tambahan³"] },
+  { x: 1170, icon: "truck", label: ["Alat pinjaman", "selama perbaikan"] },
+  { x: 1590, icon: "check", label: ["Tim terus bekerja", "tanpa gangguan"] },
+];
+const Repair: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const y = 540;
+  const line = prog(f, 10, 120, EASE.inOut);
+  // token travels the process line
+  const tx = interpolate(f, [20, 55, 75, 110, 130, 165], [330, 750, 750, 1170, 1170, 1590], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE.inOut });
+  return (
+    <SceneShell dur={dur}>
+      <Backdrop theme={hiltiLight} />
+      <Camera keys={[{ f: 0, zoom: 1.5, x: 450, y: 560 }, { f: 90, zoom: 1.3, x: 960, y: 560 }, { f: 170, zoom: 1, x: 960, y: 540 }]}>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+          <line x1={330} y1={y} x2={lerp(330, 1590, line)} y2={y} stroke={RED} strokeWidth={5} strokeLinecap="round" />
+        </svg>
+        {repairSteps.map((s, i) => (
+          <React.Fragment key={i}>
+            <Badge x={s.x} y={y} r={68} icon={s.icon} theme={hiltiLight} delay={8 + i * 40} variant={i === 3 ? "dark" : "light"} />
+            <div style={{ position: "absolute", left: s.x - 210, width: 420, top: y + 100, display: "flex", flexDirection: "column", alignItems: "center" }}>
+              {s.label.map((ln, j) => (
+                <WipeText key={j} text={ln} delay={18 + i * 40 + j * 5} size={32} color={j ? "#86828A" : STEEL} font={FONT} weight={j ? 400 : 700} style={{ lineHeight: 1.3 }} />
+              ))}
+            </div>
+          </React.Fragment>
+        ))}
+        <div style={{ position: "absolute", left: tx - 26, top: y - 120, width: 52, height: 52, borderRadius: 26, background: RED, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 20px rgba(210,5,30,0.35)", opacity: prog(f, 18, 8) }}>
+          <Icon name="wrench" size={30} color={WHITE} stroke={2.2} />
+        </div>
+      </Camera>
+      <RedBoxes lines={["Perbaikan cepat", "tanpa biaya tambahan"]} x={110} y={70} size={52} delay={6} />
+      <Chip x={1290} y={80} icon="gear" label="Perawatan preventif untuk alat tertentu" delay={180} color={RED} labelColor={STEEL} font={FONT} />
+      <Footnote text="³ Syarat & ketentuan berlaku. Info lengkap di hilti.co.id" delay={60} />
+    </SceneShell>
+  );
+};
+
+/* 6 — Tools on Demand (hilti.co.id: Fleksibilitas saat kebutuhan meningkat¹) */
+const OnDemand: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const base: IconName[] = ["wrench", "ruler", "gear", "block", "wrench", "ruler"];
+  const extra: IconName[] = ["wrench", "gear", "block"];
+  const cols = 9;
+  const x0 = 960 - ((cols - 1) * 150) / 2;
+  const tile = (ic: IconName, i: number, isExtra: boolean, delay: number) => {
+    const p = usePop(delay, 170, 11);
+    return (
+      <div key={(isExtra ? "e" : "b") + i} style={{ position: "absolute", left: x0 + i * 150 - 56, top: 560 - 56, width: 112, height: 112, borderRadius: 56, background: WHITE, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${p})`, boxShadow: isExtra ? `0 0 0 6px rgba(255,255,255,0.45), 0 16px 30px rgba(70,0,10,0.4)` : "0 14px 26px rgba(70,0,10,0.35)" }}>
+        <Icon name={ic} size={56} color={RED} stroke={2} />
+        {isExtra && (
+          <div style={{ position: "absolute", right: -6, top: -6, width: 40, height: 40, borderRadius: 20, background: STEEL, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${p})` }}>
+            <Icon name="plus" size={26} color={WHITE} stroke={3} />
+          </div>
+        )}
+      </div>
+    );
+  };
+  const bracket = prog(f, 120, 25, EASE.out);
+  return (
+    <SceneShell dur={dur}>
+      <Backdrop theme={hiltiRed} bokeh />
+      <Camera keys={[{ f: 0, zoom: 1.25, x: 800, y: 600 }, { f: 100, zoom: 1.15, x: 860, y: 600 }, { f: 170, zoom: 1, x: 960, y: 560 }]}>
+        {base.map((ic, i) => tile(ic, i, false, 10 + i * 6))}
+        {extra.map((ic, i) => tile(ic, base.length + i, true, 90 + i * 10))}
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+          <path d={`M ${x0 + 6 * 150 - 70} 660 v 30 h ${lerp(0, 2 * 150 + 140, bracket)}`} stroke={WHITE} strokeWidth={4} fill="none" opacity={bracket} />
+        </svg>
+        <div style={{ position: "absolute", left: x0 + 7 * 150 - 200, width: 400, top: 712, textAlign: "center" }}>
+          <WipeText text="Tools on Demand" delay={130} size={38} color={WHITE} font={FONT} weight={700} style={{ display: "inline-block" }} />
+        </div>
+      </Camera>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 60, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <WipeText text="Fleksibilitas saat kebutuhan meningkat" delay={8} size={64} color={WHITE} font={FONT} weight={700} />
+        <WipeText text="Peralatan tambahan untuk kebutuhan jangka pendek–menengah" delay={20} size={38} color={WHITE} font={FONT} weight={400} />
+        <WipeText text="atau kebutuhan khusus proyek" delay={26} size={38} color={WHITE} font={FONT} weight={400} />
+      </div>
+      <Footnote text="¹ Syarat & ketentuan berlaku. Info lengkap di hilti.co.id" delay={60} dark />
+    </SceneShell>
+  );
+};
+
+/* 8 — Fleet Renewal cycle (hilti.co.id: Fleet Renewal · email pengingat · exchange cycle · penggunaan kembali & daur ulang) */
+const cycle: { a: number; icon: IconName; label: string[]; side: "top" | "right" | "bottom" | "left" }[] = [
+  { a: -90, icon: "mail", label: ["Email pengingat", "menjelang masa perpanjangan"], side: "top" },
+  { a: 0, icon: "truck", label: ["Jadwalkan pengiriman", "alat baru sesuai siklus"], side: "right" },
+  { a: 90, icon: "star", label: ["Teknologi tepat &", "fitur terbaru"], side: "bottom" },
+  { a: 180, icon: "recycle", label: ["Penggunaan kembali &", "daur ulang alat"], side: "left" },
+];
+const Renewal: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const cx = 960;
+  const cy = 600;
+  const R = 230;
+  const ring = prog(f, 6, 40, EASE.inOut);
+  const sweep = prog(f, 40, 160, EASE.inOut);
+  const dotA = (-90 + sweep * 360) * (Math.PI / 180);
+  return (
+    <SceneShell dur={dur}>
+      <Backdrop theme={hiltiLight} />
+      <Camera keys={[{ f: 0, zoom: 1.35, y: 560 }, { f: 60, zoom: 1.15, y: 600 }, { f: dur, zoom: 0.95, y: 600 }]}>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+          <circle cx={cx} cy={cy} r={R} fill="none" stroke="#DCD9D3" strokeWidth={14} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ring} />
+          <circle cx={cx} cy={cy} r={R} fill="none" stroke={RED} strokeWidth={14} pathLength={1} strokeDasharray={`${sweep} 1`} transform={`rotate(-90 ${cx} ${cy})`} strokeLinecap="round" />
+          <circle cx={cx + Math.cos(dotA) * R} cy={cy + Math.sin(dotA) * R} r={16} fill={WHITE} stroke={RED} strokeWidth={6} opacity={sweep > 0 ? 1 : 0} />
+        </svg>
+        <div style={{ position: "absolute", left: cx - 150, width: 300, top: cy - 50, textAlign: "center" }}>
+          <WipeText text="Fleet" delay={20} size={50} color={STEEL} font={FONT} weight={700} style={{ display: "inline-block" }} />
+          <br />
+          <WipeText text="Renewal" delay={26} size={50} color={RED} font={FONT} weight={700} style={{ display: "inline-block" }} />
+        </div>
+        {cycle.map((c, i) => {
+          const rad = (c.a * Math.PI) / 180;
+          const nx = cx + Math.cos(rad) * R;
+          const ny = cy + Math.sin(rad) * R;
+          const d = 40 + i * 40;
+          const lbl: React.CSSProperties =
+            c.side === "top"
+              ? { left: nx - 260, width: 520, top: ny - 170, alignItems: "center" }
+              : c.side === "bottom"
+                ? { left: nx - 260, width: 520, top: ny + 80, alignItems: "center" }
+                : c.side === "right"
+                  ? { left: nx + 90, width: 460, top: ny - 40, alignItems: "flex-start" }
+                  : { left: nx - 550, width: 460, top: ny - 40, alignItems: "flex-end" };
+          return (
+            <React.Fragment key={i}>
+              <Badge x={nx} y={ny} r={58} icon={c.icon} theme={hiltiLight} delay={d} />
+              <div style={{ position: "absolute", display: "flex", flexDirection: "column", ...lbl }}>
+                {c.label.map((ln, j) => (
+                  <WipeText key={j} text={ln} delay={d + 8 + j * 5} size={30} color={j ? "#86828A" : STEEL} font={FONT} weight={j ? 400 : 700} style={{ lineHeight: 1.3 }} />
+                ))}
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </Camera>
+      <TwoTone steel={["Peralatan Hilti"]} red={["berkualitas tinggi"]} x={110} y={60} size={58} delay={6} />
+    </SceneShell>
+  );
+};
+
 export const SCENES: { C: React.FC<{ dur: number }>; dur: number }[] = [
   { C: Hero, dur: 165 },
-  { C: Problem, dur: 200 },
+  { C: Problem, dur: 190 },
   { C: Pillars, dur: 250 },
+  { C: Repair, dur: 270 },
   { C: Fleet, dur: 170 },
-  { C: Figures, dur: 210 },
+  { C: OnDemand, dur: 230 },
+  { C: Figures, dur: 220 },
+  { C: Renewal, dur: 260 },
   { C: CTA, dur: 150 },
 ];
 export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0) - TRANSITION * (SCENES.length - 1);

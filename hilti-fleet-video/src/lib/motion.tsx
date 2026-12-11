@@ -297,7 +297,7 @@ export const CountUp: React.FC<{ to: number; delay?: number; dur?: number; decim
 };
 
 /* ============================ ICONS (24x24 line icons, stroke=currentColor) ============================ */
-export type IconName = "person" | "pyramid" | "steps" | "sun" | "block" | "shield" | "chart" | "gear" | "eye" | "crown" | "coin" | "clock" | "ruler" | "star" | "check" | "map" | "wrench" | "alert" | "truck";
+export type IconName = "person" | "pyramid" | "steps" | "sun" | "block" | "shield" | "chart" | "gear" | "eye" | "crown" | "coin" | "clock" | "ruler" | "star" | "check" | "map" | "wrench" | "alert" | "truck" | "mail" | "recycle" | "plus";
 const ICONS: Record<IconName, React.ReactNode> = {
   person: (
     <>
@@ -362,6 +362,19 @@ const ICONS: Record<IconName, React.ReactNode> = {
       <path d="M12 10v4M12 17h.01" />
     </>
   ),
+  mail: (
+    <>
+      <rect x={3} y={5} width={18} height={14} rx={2} />
+      <path d="M3 7 L12 13 L21 7" />
+    </>
+  ),
+  recycle: (
+    <>
+      <path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.25L6 12M10 5.5l1.2-2a1.5 1.5 0 0 1 2.6 0L17 9M14 19h5.5a1.5 1.5 0 0 0 1.3-2.25L19 14" />
+      <path d="M8 9 6 12 3 11M17 6 17 9 14 9M11 21 14 19 11 17" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
   truck: (
     <>
       <path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z" />
