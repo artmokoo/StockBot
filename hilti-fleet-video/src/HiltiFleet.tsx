@@ -479,33 +479,33 @@ const Renewal: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-export const SCENES: { C: React.FC<{ dur: number }>; dur: number }[] = [
-  { C: Hero, dur: 165 },
-  { C: Problem, dur: 190 },
-  { C: Pillars, dur: 250 },
-  { C: Repair, dur: 270 },
-  { C: Fleet, dur: 170 },
-  { C: OnDemand, dur: 230 },
-  { C: Figures, dur: 220 },
-  { C: Renewal, dur: 260 },
-  { C: CTA, dur: 150 },
-];
-export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0) - TRANSITION * (SCENES.length - 1);
+/** Scenes in order; cut times (seconds) are aligned to pauses in the voice-over (public/voice.wav). */
+const SCENE_LIST: React.FC<{ dur: number }>[] = [Hero, Problem, Pillars, Repair, Fleet, OnDemand, Figures, Renewal, CTA];
+const CUTS = [0, 4.78, 11.13, 22.28, 31.7, 39.07, 47.7, 58.7, 70.24];
+const END = 78.2;
+const FPS = 30;
+const half = Math.round(TRANSITION / 2);
+export const SCENES = SCENE_LIST.map((C, i) => {
+  const from = i === 0 ? 0 : Math.round(CUTS[i] * FPS) - half;
+  const to = i === SCENE_LIST.length - 1 ? Math.round(END * FPS) : Math.round(CUTS[i + 1] * FPS) + half;
+  return { C, from, dur: to - from };
+});
+export const TOTAL = Math.round(END * FPS);
 
-export const HiltiFleet: React.FC = () => {
-  let start = 0;
-  return (
-    <AbsoluteFill style={{ background: "#000" }}>
-      <Audio src={staticFile("music.mp3")} volume={0.7} />
-      {SCENES.map(({ C, dur }, i) => {
-        const from = start;
-        start += dur - TRANSITION;
-        return (
-          <Sequence key={i} from={from} durationInFrames={dur}>
-            <C dur={dur} />
-          </Sequence>
-        );
-      })}
-    </AbsoluteFill>
-  );
-};
+export const HiltiFleet: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {/* music ducked under the voice, lifted for the intro and the outro */}
+    <Audio
+      src={staticFile("music.mp3")}
+      volume={(f) => interpolate(f, [0, 10, 25, Math.round(75.2 * FPS), Math.round(76.2 * FPS), TOTAL], [0, 0.5, 0.2, 0.2, 0.55, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+    />
+    <Sequence from={0}>
+      <Audio src={staticFile("voice.wav")} volume={1} />
+    </Sequence>
+    {SCENES.map(({ C, from, dur }, i) => (
+      <Sequence key={i} from={from} durationInFrames={dur}>
+        <C dur={dur} />
+      </Sequence>
+    ))}
+  </AbsoluteFill>
+);
